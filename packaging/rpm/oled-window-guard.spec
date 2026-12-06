@@ -3,7 +3,7 @@
 %global app_id oled-window-guard
 %global app_root %{_libexecdir}/oled-window-guard
 %global kpackage_id oled-window-guard-adapter
-%global owg_kwin_version 6.8.3
+%global owg_kwin_version 6.8.4
 %global owg_qt_version 6.11.2
 # This optional, preflight-gated plugin must not keep an obsolete KWin SONAME
 # installed after a future desktop ABI transition. Runtime packages are explicit.
@@ -12,7 +12,7 @@
 %{!?owg_native_prefix:%global owg_native_prefix /usr}
 
 Name:           oled-window-guard
-Version:        1.2.0
+Version:        1.2.1
 Release:        %{?owg_release}%{!?owg_release:1}%{?dist}
 Summary:        Window movement and software dimming for KDE Plasma
 License:        GPL-3.0-or-later AND MIT
@@ -128,6 +128,10 @@ fi
 %{_datadir}/kwin/scripts/%{kpackage_id}/
 
 %changelog
+* Mon Dec 07 2026 Dr. Brett Addison - 1.2.1-1
+- Rebuild the native observer for KWin 6.8.4 on Fedora 44 and Fedora 45
+- Document the KWin and Qt versions supported by current and previous releases
+
 * Thu Nov 26 2026 Dr. Brett Addison - 1.2.0-1
 - Build Fedora 44 and 45 packages for KWin 6.8.3 and Qt 6.11.2
 - Select and verify the matching Fedora RPM during in-app upgrades

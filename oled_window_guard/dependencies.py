@@ -7,7 +7,7 @@ from typing import Callable, Sequence
 
 from PySide6.QtCore import qVersion
 
-TESTED_VERSIONS = {"kwin": "6.8.3", "plasma-workspace": "6.8.3",
+TESTED_VERSIONS = {"kwin": "6.8.4", "plasma-workspace": "6.8.4",
                    "python3-pyside6": "6.11.2"}
 REQUIRED_COMMANDS = ("kpackagetool6", "kreadconfig6", "rpm")
 

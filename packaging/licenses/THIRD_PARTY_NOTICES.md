@@ -8,7 +8,7 @@ contributors or external assets. This does not assert ownership of dependencies.
 ## KWin
 
 The native observer dynamically links `libkwin.so.6` and uses KWin headers.
-The Fedora 44 and 45 builds use their distribution's signed `kwin-devel-6.8.3-2`
+The Fedora 44 and 45 builds use their distribution's signed `kwin-devel-6.8.4-1`
 packages. The directly used API headers carry GPL-2.0-or-later notices for
 
 - Matthias Ettrich; Lubos Lunak; Lucas Murray; Martin Gräßlin; Roman Gilg;

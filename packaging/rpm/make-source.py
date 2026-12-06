@@ -7,11 +7,11 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE_ROOT = "oled-window-guard-1.2.0"
+ARCHIVE_ROOT = "oled-window-guard-1.2.1"
 OUTPUT = Path.cwd() / f"{ARCHIVE_ROOT}.tar.gz"
 INCLUDE = ("native/observer", "core", "tools", "oled_window_guard", "schema", "packages/desktop",
            "packages/kwin-script", "packaging/rpm", "packaging/licenses", "interfaces", "assets", "tests",
-           "LICENSE", "NOTICE", "SOURCE.md", "README.md", "CHANGELOG.md", "docs/RELEASE_REVIEW_v1.0.0.md", "docs/RELEASE_REVIEW_v1.0.1.md", "docs/RELEASE_REVIEW_v1.0.2.md", "docs/RELEASE_REVIEW_v1.0.3.md", "docs/RELEASE_REVIEW_v1.0.4.md", "docs/RELEASE_REVIEW_v1.0.5.md", "docs/RELEASE_REVIEW_v1.0.6.md", "docs/RELEASE_REVIEW_v1.0.7.md", "docs/RELEASE_REVIEW_v1.0.8.md", "docs/RELEASE_REVIEW_v1.1.0.md", "docs/RELEASE_REVIEW_v1.2.0.md")
+           "LICENSE", "NOTICE", "SOURCE.md", "README.md", "CHANGELOG.md", "docs/RELEASE_REVIEW_v1.0.0.md", "docs/RELEASE_REVIEW_v1.0.1.md", "docs/RELEASE_REVIEW_v1.0.2.md", "docs/RELEASE_REVIEW_v1.0.3.md", "docs/RELEASE_REVIEW_v1.0.4.md", "docs/RELEASE_REVIEW_v1.0.5.md", "docs/RELEASE_REVIEW_v1.0.6.md", "docs/RELEASE_REVIEW_v1.0.7.md", "docs/RELEASE_REVIEW_v1.0.8.md", "docs/RELEASE_REVIEW_v1.1.0.md", "docs/RELEASE_REVIEW_v1.2.0.md", "docs/RELEASE_REVIEW_v1.2.1.md")
 
 with OUTPUT.open("wb") as stream, gzip.GzipFile(fileobj=stream, mode="wb", filename="", mtime=0) as compressed:
     with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:

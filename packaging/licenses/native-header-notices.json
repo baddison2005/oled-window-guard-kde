@@ -1,12 +1,12 @@
 {
   "builds": {
     "44": {
-      "rpm": "kwin-devel-6.8.3-2.fc44.x86_64.rpm",
-      "sha256": "eeb4b806db4b19e7ed30dc81bb25e82cc83fcdef56ff4a59b01efef27545710a"
+      "rpm": "kwin-devel-6.8.4-1.fc44.x86_64.rpm",
+      "sha256": "6f555279a40e2daaaa08bea31c9f65c21ebdd5261bb6d602c1c31ed0167e4fbb"
     },
     "45": {
-      "rpm": "kwin-devel-6.8.3-2.fc45.x86_64.rpm",
-      "sha256": "6927bd2d40e25a17099b3e89a804ed9ff97408af63b640d7984df443cd3c1c66"
+      "rpm": "kwin-devel-6.8.4-1.fc45.x86_64.rpm",
+      "sha256": "7a8940bee7c107809f9b63877867bb21947b0220a6685b5687eb26678769efea"
     }
   },
   "headers": [
@@ -96,8 +96,8 @@
     {
       "header": "workspace.h",
       "sha256": {
-        "44": "e3456d504100dc089d76f9c275971670ba9be4b1797ff5e7081b1e1b44305683",
-        "45": "e3456d504100dc089d76f9c275971670ba9be4b1797ff5e7081b1e1b44305683"
+        "44": "4d63d11379c926b567526719dbde806334caaf829b77ba809cb4935343d9d554",
+        "45": "4d63d11379c926b567526719dbde806334caaf829b77ba809cb4935343d9d554"
       },
       "notices": [
         "SPDX-FileCopyrightText: 1999, 2000 Matthias Ettrich <ettrich@kde.org>",
@@ -159,8 +159,8 @@
     {
       "header": "config-kwin.h",
       "sha256": {
-        "44": "d0c24a7831c542404cbec618a97470921b60cd659db5ea2b4eae403d08506a94",
-        "45": "d0c24a7831c542404cbec618a97470921b60cd659db5ea2b4eae403d08506a94"
+        "44": "c4ea5b6a84500550c4ea13fb7aac0903d4c2373295ada7a9eacb5e07439f0fa1",
+        "45": "c4ea5b6a84500550c4ea13fb7aac0903d4c2373295ada7a9eacb5e07439f0fa1"
       },
       "notices": []
     }

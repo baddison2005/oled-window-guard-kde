@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-07
+
+- Restore movement and brightness guarding on Fedora 44 and 45 with KWin/Plasma 6.8.4 and Qt/PySide6 6.11.2.
+- List previous OWG releases for older, previously tested KWin versions.
+
 ## 1.2.0 — 2026-11-26
 
 - Publish separate Fedora 44 and 45 RPMs from the same source. Both target KWin/Plasma 6.8.3 and Qt/PySide6 6.11.2.
