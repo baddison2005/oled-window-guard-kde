@@ -197,7 +197,20 @@ The `move-now` CLI command uses the display selected in Overview when it is stil
 
 This integration requires Cairo-Dock's **D-Bus plug-in** with **SetMenu/libdbusmenu** support and the Plasma status notifier host. It is optional: the tray and dashboard work without it. OWG reconnects after a dock restart or launcher reload. When OWG is closed, clicking its icon opens it normally; a live guarding menu requires the app to be running. Fixed desktop-entry actions were removed to avoid duplicate controls. Other launchers continue to open OWG normally.
 
-Cairo-Dock may cache the old fixed action list after an upgrade. If duplicate or fixed labels remain, quit and reopen Cairo-Dock once. Existing pinned launchers referring to `/usr/share/applications/oled-window-guard.desktop` use the updated package entry; replace a standalone copied/custom launcher with the installed application launcher if needed.
+### Enable custom menus in Cairo-Dock
+
+If movement and brightness controls appear in the system tray but are missing when you right-click OWG in Cairo-Dock, check the dock’s custom menu permission. **This setting lets all external applications add custom menus to dock icons.** You can leave it off and use the tray or dashboard instead.
+
+1. Right-click an empty area of the dock and choose **Cairo-Dock → Configure**.
+2. Switch to **Advanced Mode** if needed. Find **Dbus** (D-Bus), enable the plug-in if it’s off, and open its settings.
+3. Under **Configuration**, check **Let external applications set custom menus on icons?** and click **Apply**.
+4. Leave OWG running, wait a few seconds, then right-click its dock icon. Look for **Move now** and **Dim now**. If the menu is still missing, quit and reopen Cairo-Dock once.
+
+If the **Dbus** plug-in is missing on Fedora, install it with `sudo dnf install cairo-dock-plug-ins-dbus`, then restart Cairo-Dock and follow the steps above.
+
+If you prefer to edit the configuration file, quit Cairo-Dock first. In `~/.config/cairo-dock/current_theme/plug-ins/Dbus/Dbus.conf`, set `enable set menu=true` under `[Configuration]`. Save the file and reopen Cairo-Dock. No other D-Bus permissions need to change.
+
+Cairo-Dock may cache the old fixed action list after an upgrade. If duplicate or fixed labels remain, quit and reopen Cairo-Dock once. Existing pinned launchers referring to `/usr/share/applications/oled-window-guard.desktop` use the updated package entry. Replace a standalone copied or custom launcher with the installed application launcher if needed.
 
 ## Interaction and safety behavior
 
