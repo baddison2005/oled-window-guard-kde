@@ -4,7 +4,11 @@
 %global app_root %{_libexecdir}/oled-window-guard
 %global kpackage_id oled-window-guard-adapter
 %global owg_kwin_version 6.8.4
-%global owg_qt_version 6.11.2
+%if 0%{?fedora} == 44
+%global owg_qt_version 6.11.3
+%else
+%global owg_qt_version 6.12.1
+%endif
 # This optional, preflight-gated plugin must not keep an obsolete KWin SONAME
 # installed after a future desktop ABI transition. Runtime packages are explicit.
 %global __requires_exclude_from ^%{_datadir}/kwin/scripts/%{kpackage_id}/.*libowg_native_observer\.so$
@@ -12,7 +16,7 @@
 %{!?owg_native_prefix:%global owg_native_prefix /usr}
 
 Name:           oled-window-guard
-Version:        1.2.1
+Version:        1.2.2
 Release:        %{?owg_release}%{!?owg_release:1}%{?dist}
 Summary:        Window movement and software dimming for KDE Plasma
 License:        GPL-3.0-or-later AND MIT
@@ -80,6 +84,8 @@ install -d %{buildroot}%{_datadir}/applications
 install -d %{buildroot}%{_datadir}/kwin/scripts/%{kpackage_id}/contents/ui
 
 install -m 0644 oled_window_guard/*.py %{buildroot}%{app_root}/oled_window_guard/
+# Bind diagnostics to this package even after an in-place Fedora upgrade.
+echo 'QT_TARGET = "%{owg_qt_version}"' > %{buildroot}%{app_root}/oled_window_guard/build_target.py
 install -m 0644 schema/settings.schema.json %{buildroot}%{app_root}/schema/
 install -m 0755 packaging/rpm/oled-window-guard-launcher %{buildroot}%{_bindir}/oled-window-guard
 install -m 0644 packages/desktop/oled-window-guard.desktop %{buildroot}%{_datadir}/applications/
@@ -98,6 +104,9 @@ install -D -m 0644 assets/icons/oled-window-guard.png %{buildroot}%{_datadir}/ic
 python3 - <<'PYINFO'
 import hashlib, json
 from pathlib import Path
+import runpy
+target = runpy.run_path("%{buildroot}%{app_root}/oled_window_guard/build_target.py")
+assert target["QT_TARGET"] == "%{owg_qt_version}"
 package=Path("%{buildroot}%{_datadir}/kwin/scripts/%{kpackage_id}")
 paths=list(package.rglob("build-info.json"))
 assert len(paths)==2, "canonical and immutable native metadata required"
@@ -128,6 +137,9 @@ fi
 %{_datadir}/kwin/scripts/%{kpackage_id}/
 
 %changelog
+* Sat Dec 19 2026 Dr. Brett Addison - 1.2.2-1
+- Build for Qt 6.11.3 on Fedora 44 and Qt 6.12.1 on Fedora 45
+
 * Mon Dec 07 2026 Dr. Brett Addison - 1.2.1-1
 - Rebuild the native observer for KWin 6.8.4 on Fedora 44 and Fedora 45
 - Document the KWin and Qt versions supported by current and previous releases

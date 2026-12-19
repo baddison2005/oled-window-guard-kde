@@ -7,8 +7,10 @@ from typing import Callable, Sequence
 
 from PySide6.QtCore import qVersion
 
+from .build_target import QT_TARGET
+
 TESTED_VERSIONS = {"kwin": "6.8.4", "plasma-workspace": "6.8.4",
-                   "python3-pyside6": "6.11.2"}
+                   "python3-pyside6": QT_TARGET}
 REQUIRED_COMMANDS = ("kpackagetool6", "kreadconfig6", "rpm")
 
 
@@ -35,6 +37,6 @@ def check_dependencies(*, runner: Callable[[Sequence[str]], str] = _run,
             issues.append(f"{package} {observed or 'unavailable'}; tested {expected}")
     observed_qt = qt_version if qt_version is not None else qVersion()
     versions["Qt"] = observed_qt
-    if observed_qt != "6.11.2":
-        issues.append(f"Qt {observed_qt}; tested 6.11.2")
+    if observed_qt != QT_TARGET:
+        issues.append(f"Qt {observed_qt}; tested {QT_TARGET}")
     return {"supportedMatrix": not issues, "versions": versions, "issues": issues}

@@ -6,9 +6,9 @@ OLED Window Guard automatically shifts and rearranges application windows and di
 
 Created by **Dr. Brett Addison**. This is the KDE Plasma edition; the [macOS edition](https://github.com/baddison2005/oled-window-guard) is maintained separately.
 
-## v1.2.1 supports KWin 6.8.4
+## v1.2.2 supports the December Qt updates
 
-Both Fedora builds support KWin/Plasma 6.8.4 and Qt/PySide6 6.11.2. The in-app updater selects the RPM for your Fedora release. If you upgraded Fedora 44 to 45 with OWG v1.1.0 installed, use the Fedora 45 RPM for the first update.
+Both packages target Plasma and KWin 6.8.4. Fedora 45 uses Qt and PySide6 6.12.1. Fedora 44 uses 6.11.3. If you still have Qt 6.11.2, keep the [matching older RPM](#desktop-compatibility) until your desktop updates.
 
 ## v1.1.0 warning dialog placement
 
@@ -124,35 +124,37 @@ Check the installed package and GitHub for a newer compatible release.
 
 ## Supported system
 
-The v1.2.1 RPMs target **Fedora 44 and 45 on x86_64**, with KDE Plasma Wayland, KWin/Plasma 6.8.4 and Qt/PySide6 6.11.2. Python 3.11 or newer is required.
+The v1.2.2 RPMs target **Fedora 44 and 45 on x86_64** with KDE Plasma Wayland. Python 3.11 or newer is required.
 
 The native observer uses version-specific KWin interfaces. Runtime RPM dependencies permit desktop updates; OWG checks compatibility before importing its native plugin and leaves guarding unavailable on unverified KWin/Qt versions until a matching OWG build is installed. This is not a generic package for every Plasma release or distribution. XWayland application windows are supported inside the tested Wayland session; an X11 desktop session is not supported.
 
-### Older desktop versions
+### Desktop compatibility
 
 Full movement and brightness guarding require the exact KWin and Qt versions of a compatible OWG build. Use the release that matches your desktop and Fedora version.
 
-| KWin | Qt / PySide6 | Fedora | OWG |
+| Plasma / KWin | Qt / PySide6 | Fedora | OWG |
 | --- | --- | --- | --- |
+| 6.8.4 | 6.12.1 | 45 | v1.2.2 fc45 |
+| 6.8.4 | 6.11.3 | 44 | v1.2.2 fc44 |
 | 6.8.4 | 6.11.2 | 44 or 45 | [v1.2.1](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.1) |
 | 6.8.3 | 6.11.2 | 44 or 45 | [v1.2.0](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.0) |
 | 6.8.2 | 6.11.2 | 44 | [v1.1.0](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.1.0) |
 | 6.7.5 | 6.11.2 | 44 | [v1.0.6](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.0.6) |
 
-Older Qt releases are outside the published build matrix. Supporting additional combinations requires building and testing the native observer with their own KWin and Qt packages.
+Check your installed versions with `rpm -q plasma-workspace kwin qt6-qtbase qt6-qtdeclarative python3-pyside6`. Use the matching row above. Older OWG updaters can offer a newer release based on Fedora alone, then reject an incompatible package during verification. You can keep using your existing matching installation.
 
 ## Install
 
-1. Download the RPM for your system and `SHA256SUMS` from [v1.2.1](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.1).
+1. Download the RPM for your system and `SHA256SUMS` from [v1.2.2](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.2).
 
-   - Fedora 44 uses `oled-window-guard-1.2.1-1.fc44.x86_64.rpm`.
-   - Fedora 45 uses `oled-window-guard-1.2.1-1.fc45.x86_64.rpm`.
+   - Fedora 44 uses `oled-window-guard-1.2.2-1.fc44.x86_64.rpm`.
+   - Fedora 45 uses `oled-window-guard-1.2.2-1.fc45.x86_64.rpm`.
 
 2. In the download directory, run `sha256sum --ignore-missing --check SHA256SUMS` and confirm that the downloaded RPM reports `OK`.
 3. Quit any open OWG session, then install the downloaded RPM. For Fedora 45, run the following command. Use `fc44` in the filename for Fedora 44.
 
    ```sh
-   sudo dnf install ./oled-window-guard-1.2.1-1.fc45.x86_64.rpm
+   sudo dnf install ./oled-window-guard-1.2.2-1.fc45.x86_64.rpm
    ```
 
 4. Open **OLED Window Guard** from the application launcher, or run `oled-window-guard open`.
@@ -167,7 +169,7 @@ For an upgrade, quit OWG before installing the new RPM. If you previously instal
 
 On Fedora 45, upgrading from OWG v1.1.0 or earlier requires the manual installation steps above. On Fedora 44, use those steps if upgrading from v1.0.6 or earlier. The package upgrade preserves your settings.
 
-Confirm the upgrade to download it. OWG verifies GitHub's SHA-256 asset digest, the RPM name/version/architecture and its native KWin/Qt build-target declarations before closing. The session helper closes the existing controller and unloads its compositor runtime, then DNF requests administrator authorization. Settings and login preferences are backed up and retained. The app reopens paused, including after cancelled authorization or an installation failure. The reopened About page reports the result. Failed download or preflight checks leave the running app in place.
+Confirm the upgrade to download it. OWG verifies GitHub's SHA-256 asset digest, the RPM name/version/architecture and its native build targets against KWin, Plasma, Qt and PySide6 before closing. The session helper closes the existing controller and unloads its compositor runtime, then DNF requests administrator authorization. Settings and login preferences are backed up and retained. The app reopens paused, including after cancelled authorization or an installation failure. The reopened About page reports the result. Failed download or preflight checks leave the running app in place.
 
 Upgrades cannot silently change the compositor/Qt version. The installer uses installed dependencies without enabling remote repositories; if a future release needs additional dependencies, use manual DNF installation with the configured Fedora repositories. RPMs are currently unsigned; verified downloads use the official HTTPS GitHub release and its SHA-256 digest. There is no unattended upgrade, forced downgrade or new autostart opt-in.
 
@@ -243,7 +245,7 @@ python3 -m unittest discover -s tests/packaging
 
 `tests/integration/run_*.py` contains separate private-compositor and physical acceptance runners. They are not part of the unit-test commands above; read their prerequisites before running them. Some historical DNF/signing rehearsal runners require private development artifacts that are not included in this repository.
 
-See the [v1.2.1 release review](docs/RELEASE_REVIEW_v1.2.1.md) and [changelog](CHANGELOG.md) for release scope and validation.
+See the [v1.2.2 release review](docs/RELEASE_REVIEW_v1.2.2.md) and [changelog](CHANGELOG.md) for release scope and validation.
 
 ## License
 

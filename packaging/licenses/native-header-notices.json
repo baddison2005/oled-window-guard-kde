@@ -1,12 +1,12 @@
 {
   "builds": {
     "44": {
-      "rpm": "kwin-devel-6.8.4-1.fc44.x86_64.rpm",
-      "sha256": "6f555279a40e2daaaa08bea31c9f65c21ebdd5261bb6d602c1c31ed0167e4fbb"
+      "rpm": "kwin-devel-6.8.4-3.fc44.x86_64.rpm",
+      "sha256": "354c0bf3df9f429272d8022a91081241b900a2aad57dd9317b77939baaa8f641"
     },
     "45": {
-      "rpm": "kwin-devel-6.8.4-1.fc45.x86_64.rpm",
-      "sha256": "7a8940bee7c107809f9b63877867bb21947b0220a6685b5687eb26678769efea"
+      "rpm": "kwin-devel-6.8.4-3.fc45.x86_64.rpm",
+      "sha256": "0a7e70c14d55d457d6f753c18b09dd192deeaedbbba09f524dbedd603244e1f5"
     }
   },
   "headers": [

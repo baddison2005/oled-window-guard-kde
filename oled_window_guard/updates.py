@@ -179,6 +179,10 @@ def validate_rpm(folder, *, runner=_run):
         values = [line.removeprefix(prefix) for line in (provides if declared else requirements) if line.startswith(prefix)]
         if len(values) != 1 or values[0] != runner(['rpm', '-q', '--qf', '%{VERSION}', name]):
             raise ValueError(f'This update requires a different or unsupported {name} version')
+        # OWG also requires the matching Plasma workspace and Python bindings.
+        companion = {'kwin': 'plasma-workspace', 'qt6-qtbase': 'python3-pyside6'}.get(name)
+        if companion and values[0] != runner(['rpm', '-q', '--qf', '%{VERSION}', companion]):
+            raise ValueError(f'This update requires a different or unsupported {companion} version')
     return offer, path
 
 

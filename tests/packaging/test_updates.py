@@ -36,7 +36,7 @@ class UpdateStatusTests(unittest.TestCase):
             return ''
         if argv[-1] == U.PACKAGE:
             return self.current
-        return '6.7.5' if argv[-1] == 'kwin' else '6.11.2'
+        return '6.7.5' if argv[-1] in ('kwin', 'plasma-workspace') else '6.11.2'
 
     def release(self, **changes):
         result = dict(tag_name='v1.0.2', draft=False, prerelease=False, assets=[dict(name=self.offer['name'],
@@ -165,7 +165,7 @@ class UpdateStatusTests(unittest.TestCase):
                 if argv[:3]==['rpm','-qp','--requires']:return 'kwin\nqt6-qtbase\nqt6-qtdeclarative'
                 if argv[:3]==['rpm','-qp','--provides']:
                     return 'oled-window-guard-native-kwin = 6.8.2\noled-window-guard-native-qt = 6.11.2'
-                if argv==['rpm','-q','--qf','%{VERSION}','kwin']:return '6.8.2'
+                if argv[-1] in ('kwin', 'plasma-workspace'):return '6.8.2'
                 return self.runner(argv)
             self.assertEqual(U.validate_rpm(folder,runner=modern)[0],self.offer)
             for declarations in ('oled-window-guard-native-kwin = 6.8.2',
@@ -175,6 +175,16 @@ class UpdateStatusTests(unittest.TestCase):
                 def bad(argv):
                     return declarations if argv[:3]==['rpm','-qp','--provides'] else modern(argv)
                 with self.subTest(declarations=declarations),self.assertRaises(ValueError):U.validate_rpm(folder,runner=bad)
+
+    def test_partial_desktop_upgrade_refused_before_quit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.stage(folder)
+            for package in ('plasma-workspace', 'python3-pyside6', 'qt6-qtdeclarative'):
+                def mixed(argv):
+                    return '6.12.1' if argv[-1] == package else self.runner(argv)
+                with self.subTest(package=package), self.assertRaisesRegex(ValueError, package):
+                    U.validate_rpm(folder, runner=mixed)
 
     def test_worker_preserves_settings_and_restarts_after_success_cancel_and_failure(self):
         for code in (0, 126, 1):

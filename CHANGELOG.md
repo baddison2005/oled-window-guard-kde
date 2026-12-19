@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 — 2026-12-19
+
+- Rebuild for KWin and Plasma 6.8.4 with Qt and PySide6 6.12.1 on Fedora 45 and 6.11.3 on Fedora 44.
+- Check Plasma and PySide6 alongside KWin and Qt before installing an upgrade.
+
 ## 1.2.1 — 2026-12-07
 
 - Restore movement and brightness guarding on Fedora 44 and 45 with KWin/Plasma 6.8.4 and Qt/PySide6 6.11.2.

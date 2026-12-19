@@ -2,7 +2,7 @@
 
 The RPM includes the Python/Qt dashboard, settings schema, desktop entry, icon,
 warning sound and KWin package with its passive native observer. Test injectors
-are not installed. Native builds target KWin 6.8.4 and Qt 6.11.2, while runtime
+are not installed. Native builds target KWin 6.8.4 and Qt 6.11.3 on Fedora 44 or Qt 6.12.1 on Fedora 45, while runtime
 dependencies do not pin desktop package versions. Before importing the optional
 native plugin, the loader checks the running compositor's KWin and Qt versions
 through D-Bus supportInformation. Unknown or mismatched versions leave guarding
