@@ -38,10 +38,16 @@ function boundary(s,reason,sample,optedIn) {
     var sessionReasons=["native-lock","native-session","native-sleep","native-wake","native-input-blocked","native-unlock-input"];
     var missingOutputs=sameSession(ticket,sample) && sample.otherInputObserved===false &&
         reason==="native-invalid" && sample.outputIdentityComplete===false && Array.isArray(sample.outputs) && sample.outputs.length===0;
-    var recoveredOutputs=sameSession(ticket,sample) && sample.otherInputObserved===false &&
-        reason==="native-recovered" && ticket.awaitingOutputs===true;
+    // A delayed poll expires the diagnostic sample before the synchronous
+    // native refresh. Preserve only an existing lock/sleep ticket across that
+    // pair of events, never turn an ordinary timeout into permission to resume.
+    var delayedPoll=sameSession(ticket,sample) && sample.otherInputObserved===false &&
+        sample.immediateCancellation===true && reason==="native-stale";
+    var recovered=sameSession(ticket,sample) && sample.otherInputObserved===false &&
+        reason==="native-recovered" && (ticket.awaitingOutputs===true ||
+            (ticket.awaitingPoll===true && sample.immediateCancellation===true));
     var knownBoundary=sameSession(ticket,sample) && sample.otherInputObserved===false && reason==="native-session-or-topology";
-    var allowed=sessionReasons.indexOf(reason)>=0 || missingOutputs || recoveredOutputs || knownBoundary;
+    var allowed=sessionReasons.indexOf(reason)>=0 || missingOutputs || delayedPoll || recovered || knownBoundary;
     if(optedIn && allowed && dormant(sample) && sample &&
             typeof sample.epoch==="string" && (next.movement || next.brightness)) {
         if(!sameSession(ticket,sample))ticket={movement:false,brightness:false,movementOutputs:[],brightnessOutputs:[],epoch:sample.epoch};
@@ -50,7 +56,8 @@ function boundary(s,reason,sample,optedIn) {
         });
     }
     if(missingOutputs)ticket.awaitingOutputs=true;
-    if(recoveredOutputs)ticket.awaitingOutputs=false;
+    if(delayedPoll)ticket.awaitingPoll=true;
+    if(recovered){ticket.awaitingOutputs=false;ticket.awaitingPoll=false;}
     next.movement=false;next.brightness=false;
     next.unlock=optedIn && allowed && sameSession(ticket,sample)?ticket:null;
     return next;

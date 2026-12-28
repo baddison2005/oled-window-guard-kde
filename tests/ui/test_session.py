@@ -5,6 +5,8 @@ import tempfile
 import json
 import time
 import unittest
+from unittest.mock import patch
+from oled_window_guard.adapter import AdapterLifetime
 from pathlib import Path
 
 from oled_window_guard import preferences
@@ -191,6 +193,32 @@ class SessionTests(unittest.TestCase):
         self.host.clear_runtime();self.assertFalse(self.host.status['movementResumePending'])
         for sequence,bad in enumerate((1,'true',[]),3):
             self.assertFalse(self.product_exchange(sequence,movementResumePending=bad)['ok'])
+
+    def test_expiring_controls_does_not_persist_pause_or_erase_watchdog_contact(self):
+        self.select_output()
+        preferences.save_settings(self.path, dict(preferences.load_settings(self.path).values,
+            paused=False, resumeAfterUnlock=True, dimWindows=True, dimmingDisplays=['DP-1']))
+        before = self.path.read_bytes()
+        waiting = dict(ready=False, movementResumePending=True, brightnessResumePending=True)
+        self.assertTrue(self.product_exchange(2, **waiting)["ok"])
+        stamp = self.host.last_heartbeat
+        lifetime = AdapterLifetime()
+        lifetime.owned = True
+        with patch("time.monotonic", return_value=stamp + 2), patch.object(lifetime, "interface") as probe:
+            self.host.refresh_observer()
+            self.assertEqual(self.host.observer_seen, 0)
+            self.assertFalse(self.host.status["resumeReady"])
+            self.assertEqual(stamp, self.host.last_heartbeat)
+            lifetime.recover(lambda: self.host.submit("Pause"), heartbeat_at=self.host.last_heartbeat)
+            probe.assert_not_called()
+        self.assertTrue(self.product_exchange(3, **waiting)["ok"])
+        self.assertTrue(self.host.status["movementResumePending"])
+        self.assertTrue(self.host.status["brightnessResumePending"])
+        self.assertIsNone(self.host.runtime_command)
+        self.assertEqual(before, self.path.read_bytes())
+        valid = self.host.last_heartbeat
+        self.assertFalse(self.product_exchange(4, ready=1)["ok"])
+        self.assertEqual(valid, self.host.last_heartbeat)
 
     def test_revision_exchange_reads_saved_settings(self):
         values=preferences.defaults()

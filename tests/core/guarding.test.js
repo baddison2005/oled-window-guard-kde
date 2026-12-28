@@ -67,3 +67,34 @@ empty=c.boundary(empty,'native-recovered',sample({otherInputObserved:false}),tru
 assert.equal(c.boundary(empty,'native-invalid',sample({otherInputObserved:false,outputs:[{}]}),true).unlock,null);
 assert.equal(c.boundary(empty,'native-other-input',sample({otherInputObserved:true}),true).unlock,null);
 console.log('PASS empty display set during known interruption preserves intent without accepting arbitrary invalid input');
+
+// Replay the real expiry/refresh notifications around HDMI power-off.
+const native={};vm.runInNewContext(fs.readFileSync('core/native_observation.js','utf8').replace(/^\.pragma library\s*/m,''),native);
+const asleep=sample({lockState:'locked',schema:2,sequence:0,sessionGeneration:1,focusGeneration:0,
+ pointer:0,button:0,axis:0,keyboard:0,unknownFocusKeyboard:0,focusKnown:false,
+ ageMs:-1,buttonKnown:false,buttonsDown:false,outputIdentityComplete:true,outputs:[{id:a.id,events:0}],
+ immediateCancellation:true,otherInputObserved:false});
+const observed=native.consumeObservation(native.createObservationState(),asleep,100).state;
+const expired=native.expireObservation(observed,3100,500);
+const refreshed=native.consumeObservation(expired.state,asleep,3101);
+assert.equal(expired.cancel,'native-stale');assert.equal(refreshed.cancel,'native-recovered');
+for(const scope of ['all','movement','brightness']){
+ const armed=c.start(c.createGuardingState(),scope,true,true,[a],[a]);
+ const ticket=c.boundary(armed,'native-lock',asleep,true);
+ let state=c.boundary(ticket,expired.cancel,asleep,true);
+ assert.ok(state.unlock);assert.equal(state.movement,false);assert.equal(state.brightness,false);
+ assert.equal(c.boundary(state,refreshed.cancel,{...asleep,epoch:'new'},true).unlock,null);
+ assert.equal(c.boundary(state,refreshed.cancel,{...asleep,otherInputObserved:true},true).unlock,null);
+ assert.equal(c.boundary(state,refreshed.cancel,asleep,false).unlock,null);
+ assert.equal(c.boundary(c.pause(state,'all'),refreshed.cancel,asleep,true).unlock,null);
+ state=c.boundary(state,refreshed.cancel,asleep,true);
+ state=c.topology(state,[]);state=c.topology(state,[a]);
+ state=c.afterUnlock(state,asleep,true,true,true);
+ assert.equal(state.movement,false);assert.equal(state.brightness,false);
+ state=c.afterUnlock(state,sample(),true,true,true,{movement:[a],brightness:[a]});
+ assert.equal(state.movement,armed.movement);assert.equal(state.brightness,armed.brightness);
+ assert.equal(c.boundary(armed,expired.cancel,asleep,true).unlock,null);
+ assert.equal(c.boundary(ticket,expired.cancel,{...asleep,immediateCancellation:false},true).unlock,null);
+ assert.equal(c.boundary(ticket,refreshed.cancel,asleep,true).unlock,null);
+}
+console.log('PASS delayed native poll during HDMI power-off retains only opted-in same-session guard scopes');

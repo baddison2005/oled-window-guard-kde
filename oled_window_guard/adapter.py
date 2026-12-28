@@ -1,17 +1,21 @@
 """Load the installed default-off observer for this companion's lifetime."""
 from pathlib import Path
 import json
+import logging
 import os
 import re
 import time
 
-from PySide6.QtDBus import QDBusConnection, QDBusInterface, QDBusMessage
+from PySide6.QtDBus import QDBus, QDBusConnection, QDBusInterface, QDBusMessage
 
 PLUGIN = "oled-window-guard-adapter"
 # KWin reconfigure unloads installed packages marked disabled. This runtime
 # belongs to the companion, not the KCM package toggle; keep those identities
 # separate so another application's config save cannot tear down our guards.
 RUNTIME_PLUGIN = "oled-window-guard-runtime"
+HEARTBEAT_TIMEOUT = 3
+SILENCE_CONFIRMATION = 5
+MAX_PROBE_GAP = 4  # Two watchdog intervals. A stalled event loop proves nothing.
 
 def installed_adapter() -> Path | None:
     home = Path(os.environ.get("XDG_DATA_HOME", str(Path.home()/".local/share")))
@@ -43,6 +47,7 @@ class AdapterLifetime:
         self.requested = False
         self.started_at = 0.0
         self.retry_at = 0.0
+        self.silence = None
 
     @staticmethod
     def interface(path, name):
@@ -57,6 +62,7 @@ class AdapterLifetime:
         return message.arguments()[0]
 
     def start(self):
+        self.silence = None
         self.requested = True
         self.started_at = time.monotonic()
         self.retry_at = self.started_at + 5
@@ -98,7 +104,17 @@ class AdapterLifetime:
             self.interface("/Scripting", "org.kde.kwin.Scripting").call("unloadScript", RUNTIME_PLUGIN)
             self.owned = False
 
-    def recover(self, pause, *, heartbeat_healthy=None):
+    @staticmethod
+    def screen_locked():
+        # This hint can only postpone replacement. KWin's native observer
+        # remains the sole authority for unlocking and resuming either guard.
+        message = QDBusMessage.createMethodCall("org.freedesktop.ScreenSaver", "/ScreenSaver",
+                                                "org.freedesktop.ScreenSaver", "GetActive")
+        message.setAutoStartService(False)
+        reply = QDBusConnection.sessionBus().call(message, QDBus.CallMode.Block, 250)
+        return reply.type() == QDBusMessage.MessageType.ReplyMessage and reply.arguments() == [True]
+
+    def recover(self, pause, *, heartbeat_at=None):
         """Recover an owned script removed by KWin reconfiguration, paused.
 
         A failed bus probe is not evidence of unloading. Never reload or send
@@ -106,21 +122,37 @@ class AdapterLifetime:
         """
         if not self.owned and not self.requested:
             return None
-        if self.owned and heartbeat_healthy is True:
-            return None  # Avoid synchronous bus probes on the active GUI loop.
         now = time.monotonic()
+        if self.owned and heartbeat_at and now - heartbeat_at < HEARTBEAT_TIMEOUT:
+            self.silence = None
+            return None  # Avoid synchronous bus probes on the active GUI loop.
         if now < self.retry_at:
             return None
         try:
             scripting = self.interface("/Scripting", "org.kde.kwin.Scripting")
             loaded = self.value(scripting.call("isScriptLoaded", RUNTIME_PLUGIN))
-            if loaded is True and heartbeat_healthy is not False:
-                return None
             if loaded is not True and loaded is not False:
                 raise RuntimeError("KWin scripting unavailable")
         except RuntimeError as exc:
+            self.silence = None
             return str(exc)
+        if loaded:
+            if heartbeat_at is None or self.screen_locked():
+                self.silence = None
+                return None
+            # A DPMS transition can stall both event loops. Require repeated
+            # probes with no intervening heartbeat after the desktop returns.
+            first, previous, stamp = self.silence or (now, now, heartbeat_at)
+            if stamp != heartbeat_at or now - previous > MAX_PROBE_GAP:
+                first = now
+            self.silence = (first, now, heartbeat_at)
+            if now - first < SILENCE_CONFIRMATION:
+                return None
+        self.silence = None
         self.retry_at = now + 5
+        logging.getLogger(__name__).warning("OWG_ADAPTER_RECOVERY reason=%s heartbeatAge=%s",
+            "confirmed-silence" if loaded else "script-missing",
+            round(now - heartbeat_at, 1) if heartbeat_at else "never")
         if not pause().get("ok"):
             return "Cannot pause before compositor adapter recovery"
         return self.start()

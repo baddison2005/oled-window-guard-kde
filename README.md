@@ -6,7 +6,9 @@ OLED Window Guard automatically shifts and rearranges application windows and di
 
 Created by **Dr. Brett Addison**. This is the KDE Plasma edition; the [macOS edition](https://github.com/baddison2005/oled-window-guard) is maintained separately.
 
-## v1.2.2 supports the December Qt updates
+## v1.2.3 improves guarding after unlock and wake
+
+If **Resume guarding after unlock or wake** is enabled under **Safety & alerts**, a brief interruption while a locked monitor powers off no longer discards the pending resume request. OWG waits for safe input and the previously guarded displays. Guards you paused manually stay paused. Restarting OWG or replacing a failed compositor adapter still starts paused.
 
 Both packages target Plasma and KWin 6.8.4. Fedora 45 uses Qt and PySide6 6.12.1. Fedora 44 uses 6.11.3. If you still have Qt 6.11.2, keep the [matching older RPM](#desktop-compatibility) until your desktop updates.
 
@@ -124,7 +126,7 @@ Check the installed package and GitHub for a newer compatible release.
 
 ## Supported system
 
-The v1.2.2 RPMs target **Fedora 44 and 45 on x86_64** with KDE Plasma Wayland. Python 3.11 or newer is required.
+The v1.2.3 RPMs target **Fedora 44 and 45 on x86_64** with KDE Plasma Wayland. Python 3.11 or newer is required.
 
 The native observer uses version-specific KWin interfaces. Runtime RPM dependencies permit desktop updates; OWG checks compatibility before importing its native plugin and leaves guarding unavailable on unverified KWin/Qt versions until a matching OWG build is installed. This is not a generic package for every Plasma release or distribution. XWayland application windows are supported inside the tested Wayland session; an X11 desktop session is not supported.
 
@@ -134,8 +136,8 @@ Full movement and brightness guarding require the exact KWin and Qt versions of 
 
 | Plasma / KWin | Qt / PySide6 | Fedora | OWG |
 | --- | --- | --- | --- |
-| 6.8.4 | 6.12.1 | 45 | v1.2.2 fc45 |
-| 6.8.4 | 6.11.3 | 44 | v1.2.2 fc44 |
+| 6.8.4 | 6.12.1 | 45 | v1.2.3 fc45 |
+| 6.8.4 | 6.11.3 | 44 | v1.2.3 fc44 |
 | 6.8.4 | 6.11.2 | 44 or 45 | [v1.2.1](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.1) |
 | 6.8.3 | 6.11.2 | 44 or 45 | [v1.2.0](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.0) |
 | 6.8.2 | 6.11.2 | 44 | [v1.1.0](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.1.0) |
@@ -145,16 +147,16 @@ Check your installed versions with `rpm -q plasma-workspace kwin qt6-qtbase qt6-
 
 ## Install
 
-1. Download the RPM for your system and `SHA256SUMS` from [v1.2.2](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.2).
+1. Download the RPM for your system and `SHA256SUMS` from [v1.2.3](https://github.com/baddison2005/oled-window-guard-kde/releases/tag/v1.2.3).
 
-   - Fedora 44 uses `oled-window-guard-1.2.2-1.fc44.x86_64.rpm`.
-   - Fedora 45 uses `oled-window-guard-1.2.2-1.fc45.x86_64.rpm`.
+   - Fedora 44 uses `oled-window-guard-1.2.3-1.fc44.x86_64.rpm`.
+   - Fedora 45 uses `oled-window-guard-1.2.3-1.fc45.x86_64.rpm`.
 
 2. In the download directory, run `sha256sum --ignore-missing --check SHA256SUMS` and confirm that the downloaded RPM reports `OK`.
 3. Quit any open OWG session, then install the downloaded RPM. For Fedora 45, run the following command. Use `fc44` in the filename for Fedora 44.
 
    ```sh
-   sudo dnf install ./oled-window-guard-1.2.2-1.fc45.x86_64.rpm
+   sudo dnf install ./oled-window-guard-1.2.3-1.fc45.x86_64.rpm
    ```
 
 4. Open **OLED Window Guard** from the application launcher, or run `oled-window-guard open`.
@@ -258,7 +260,7 @@ python3 -m unittest discover -s tests/packaging
 
 `tests/integration/run_*.py` contains separate private-compositor and physical acceptance runners. They are not part of the unit-test commands above; read their prerequisites before running them. Some historical DNF/signing rehearsal runners require private development artifacts that are not included in this repository.
 
-See the [v1.2.2 release review](docs/RELEASE_REVIEW_v1.2.2.md) and [changelog](CHANGELOG.md) for release scope and validation.
+See the [v1.2.3 release review](docs/RELEASE_REVIEW_v1.2.3.md) and [changelog](CHANGELOG.md) for release scope and validation.
 
 ## License
 

@@ -324,7 +324,7 @@ QtObject {
             }
             return;
         }
-        if(guards.unlock) {
+        if(guards.unlock && planning.nativeObservation.state.available && planning.nativeObservation.immediateCancellation) {
             const before=armed,beforeMovement=JSON.stringify(activeOutputs("movement")), movement=resumeScopes("movement"),brightness=resumeScopes("brightness")
             guards=Guarding.afterUnlock(guards,planning.nativeObservation.localSnapshot(),
                 movement.length>0 && facts(false,movement.map(function(o){return o.id}),false).safe,

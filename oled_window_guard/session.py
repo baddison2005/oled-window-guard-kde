@@ -81,6 +81,9 @@ class SessionHost(QObject):
         self.observer_epoch = None
         self.observer_sequence = 0
         self.observer_seen = 0.0
+        # Diagnostics and commands expire before a loaded script is considered
+        # lost. Preserve the last successful exchange for the watchdog only.
+        self.last_heartbeat = 0.0
         self.retired_observers = set()
         self.preview_command = None
         self.preview_pending = None
@@ -557,6 +560,7 @@ class SessionHost(QObject):
             self.runtime_command = None
             if len(response.encode("utf-8")) > 65536:
                 raise ValueError("observer-settings-too-large")
+            self.last_heartbeat = time.monotonic()
             return response
         except (ValueError, TypeError, OSError, preferences.SettingsError) as exc:
             failure = str(exc)[:256]

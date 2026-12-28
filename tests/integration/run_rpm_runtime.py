@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,17 @@ def worker(root):
             assert status().get('observerEpoch')==epoch
             assert settings.read_bytes()==settings_before
         record('global-reconfigure-and-start-preserve-observer-and-settings')
+        # Stall only this test's private virtual compositor. Let dashboard
+        # authority expire, then verify that a responsive script keeps its epoch.
+        kwin.send_signal(signal.SIGSTOP)
+        try:
+            time.sleep(5.5)
+        finally:
+            kwin.send_signal(signal.SIGCONT)
+        wait(live)
+        assert status().get('observerEpoch') == epoch
+        assert settings.read_bytes() == settings_before
+        record('transient-compositor-stall-preserves-observer-and-settings')
         # Registration alone is not a heartbeat. Replace the runtime with a
         # silent QtObject and verify bounded recovery with the same controller.
         assert scripting('unloadScript','oled-window-guard-runtime')

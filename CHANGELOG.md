@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 — 2026-12-28
+
+- Preserve pending movement and brightness resume requests across a delayed native poll during lock or sleep.
+- Keep the adapter watchdog independent of the shorter dashboard timeout. Confirm persistent silence after unlock before replacing a loaded adapter.
+- Log the recovery reason to distinguish missing scripts from prolonged heartbeat loss.
+
 ## 1.2.2 — 2026-12-19
 
 - Rebuild for KWin and Plasma 6.8.4 with Qt and PySide6 6.12.1 on Fedora 45 and 6.11.3 on Fedora 44.

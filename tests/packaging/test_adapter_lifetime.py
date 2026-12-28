@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -53,7 +54,12 @@ class AdapterLifetimeTests(unittest.TestCase):
         events=[]
         with patch.object(lifetime,'interface'),patch.object(lifetime,'value',return_value=True), \
              patch.object(lifetime,'start',side_effect=lambda:events.append('reload')):
-            lifetime.recover(lambda:events.append('pause') or {'ok':True},heartbeat_healthy=False)
+            with patch.object(lifetime,'screen_locked',return_value=False), \
+                 patch('oled_window_guard.adapter.time.monotonic') as clock:
+                for now in (10,12,14,16):
+                    clock.return_value=now
+                    self.assertEqual(events,[])
+                    lifetime.recover(lambda:events.append('pause') or {'ok':True},heartbeat_at=6)
         self.assertEqual(events,['pause','reload'])
         lifetime.owned=False;lifetime.requested=True;lifetime.retry_at=0
         with patch.object(lifetime,'interface'),patch.object(lifetime,'value',return_value=False), \
@@ -65,8 +71,36 @@ class AdapterLifetimeTests(unittest.TestCase):
     def test_fresh_contact_avoids_blocking_bus_probes_on_gui_thread(self):
         lifetime=AdapterLifetime();lifetime.owned=True
         with patch.object(lifetime,'interface') as bus:
-            self.assertIsNone(lifetime.recover(lambda:self.fail('unexpected pause'),heartbeat_healthy=True))
+            self.assertIsNone(lifetime.recover(lambda:self.fail('unexpected pause'),heartbeat_at=time.monotonic()))
             bus.assert_not_called()
+
+    def test_locked_hdmi_outage_and_wake_never_replace_a_recovered_observer(self):
+        lifetime = AdapterLifetime()
+        lifetime.owned = True
+        def forbidden():
+            self.fail("a temporary outage must not persist Pause")
+        with patch.object(lifetime, "interface"), patch.object(lifetime, "value", return_value=True), \
+             patch.object(lifetime, "screen_locked") as locked, \
+             patch("oled_window_guard.adapter.time.monotonic") as clock:
+            for now in range(104, 180, 2):
+                clock.return_value = now
+                locked.return_value = now < 174
+                lifetime.recover(forbidden, heartbeat_at=100)
+            clock.return_value = 180
+            lifetime.recover(forbidden, heartbeat_at=179.9)
+            self.assertIsNone(lifetime.silence)
+
+    def test_silence_requires_continuous_probes_and_no_intervening_exchange(self):
+        lifetime = AdapterLifetime()
+        lifetime.owned = True
+        with patch.object(lifetime, "interface"), patch.object(lifetime, "value", return_value=True), \
+             patch.object(lifetime, "screen_locked", return_value=False), \
+             patch("oled_window_guard.adapter.time.monotonic") as clock:
+            for now, stamp in [(10, 6), (12, 6), (14, 6), (90, 6), (92, 6), (94, 6),
+                               (96, 92), (98, 92), (100, 92)]:
+                clock.return_value = now
+                lifetime.recover(lambda: self.fail("premature recovery"), heartbeat_at=stamp)
+            self.assertEqual(lifetime.silence[0], 96)
 
     def test_only_complete_installed_package_is_discovered(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {

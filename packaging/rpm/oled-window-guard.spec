@@ -16,7 +16,7 @@
 %{!?owg_native_prefix:%global owg_native_prefix /usr}
 
 Name:           oled-window-guard
-Version:        1.2.2
+Version:        1.2.3
 Release:        %{?owg_release}%{!?owg_release:1}%{?dist}
 Summary:        Window movement and software dimming for KDE Plasma
 License:        GPL-3.0-or-later AND MIT
@@ -137,6 +137,9 @@ fi
 %{_datadir}/kwin/scripts/%{kpackage_id}/
 
 %changelog
+* Mon Dec 28 2026 Dr. Brett Addison - 1.2.3-1
+- Preserve session-local guard requests during temporary display power interruptions
+
 * Sat Dec 19 2026 Dr. Brett Addison - 1.2.2-1
 - Build for Qt 6.11.3 on Fedora 44 and Qt 6.12.1 on Fedora 45
 
